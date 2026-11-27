@@ -97,7 +97,7 @@ Tres cosas que vale la pena notar en esa línea:
    para que se puedan revocar por separado (spec §4). En el hub de MeshChile se
    piden por Telegram a [@n3v1l](https://t.me/n3v1l).
 4. El usuario que corre el agente en el grupo `dialout`, si usas serial.
-5. Rust 1.75 o superior para compilar.
+5. Rust 1.89 o superior para compilar (`rustup update stable`).
 
 > ### ⚠️ El agente es dueño EXCLUSIVO del puerto del nodo
 >

@@ -207,19 +207,21 @@ mod tests {
         assert!(id.chars().all(|c| c.is_ascii_hexdigit() && !c.is_uppercase()));
     }
 
-    /// Vector fijo calculado a mano contra la spec §7. Si esto cambia, se rompio
-    /// la compatibilidad de cable con las otras implementaciones.
+    /// Vector fijo contra la spec §7. Si esto cambia, se rompio la
+    /// compatibilidad de cable con las otras implementaciones.
+    ///
+    /// El valor esperado es literal y se calculo fuera de este crate, para que
+    /// el test detecte tambien un cambio de comportamiento del crate `sha1`:
+    ///   python3 -c 'import hashlib;print(hashlib.sha1(
+    ///     b"publica\x1ffac180abf4d2\x1fhola\x1f58558080").hexdigest()[:16])'
     #[test]
     fn vector_de_referencia_del_preimage() {
         // preimage = "publica" 0x1F "fac180abf4d2" 0x1F "hola" 0x1F "58558080"
-        let esperado = {
-            let mut h = Sha1::new();
-            h.update(b"publica\x1ffac180abf4d2\x1fhola\x1f58558080");
-            let d = h.finalize();
-            d.iter().take(8).map(|b| format!("{b:02x}")).collect::<String>()
-        };
         // 1_756_742_400 / 30 = 58_558_080
-        assert_eq!(message_id("publica", "fac180abf4d2", "hola", 1_756_742_400), esperado);
+        assert_eq!(
+            message_id("publica", "fac180abf4d2", "hola", 1_756_742_400),
+            "b6b57d0c3127c7a3"
+        );
     }
 
     #[test]

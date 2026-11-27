@@ -8,6 +8,7 @@ use std::time::Duration;
 
 use anyhow::{Context, Result};
 use rumqttc::{AsyncClient, Event, MqttOptions, Packet, QoS, TlsConfiguration, Transport};
+use rustls::pki_types::{pem::PemObject, CertificateDer};
 use tokio::sync::mpsc;
 use tracing::{debug, info, warn};
 
@@ -54,9 +55,8 @@ fn tls_config(ep: &MqttEndpoint) -> Result<TlsConfiguration> {
     // CA propia opcional, para un broker con certificado autofirmado.
     if let Some(path) = &ep.ca_file {
         let pem = std::fs::read(path).with_context(|| format!("leyendo la CA {path}"))?;
-        let mut cursor = std::io::Cursor::new(pem);
         let mut agregados = 0usize;
-        for cert in rustls_pemfile::certs(&mut cursor) {
+        for cert in CertificateDer::pem_slice_iter(&pem) {
             roots
                 .add(cert.context("certificado invalido en el PEM de la CA")?)
                 .context("agregando la CA al almacen de raices")?;
